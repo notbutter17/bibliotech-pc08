@@ -96,9 +96,12 @@ jobs:
           path: frontend/coverage/
           retention-days: 7
 
+  # El plan gratuito de SonarCloud solo analiza PR y la rama principal:
+  # en develop y feature/* el scanner falla con "not allowed to access data from non main branches".
   sonarcloud:
     name: SonarCloud (quality gate)
     needs: [backend, frontend]
+    if: github.event_name == 'pull_request' || github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     env:
       SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
