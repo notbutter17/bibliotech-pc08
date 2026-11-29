@@ -40,7 +40,7 @@ figcaption { font-size:7.8pt; color:#555; text-align:center; }
     &nbsp;&nbsp;· Willim Yemis Parqui Vilca (GitHub: WILLIMPARQUI)<br>
     <b>Docente:</b> Dayvis Victor Farfan Gavancho<br>
     <b>Repositorio:</b> https://github.com/notbutter17/bibliotech-pc08<br>
-    <b>Imágenes:</b> ghcr.io/notbutter17/bibliotech-{backend,frontend}:1.0.0-rc.2 (amd64 + arm64)<br>
+    <b>Imágenes:</b> ghcr.io/notbutter17/bibliotech-{backend,frontend}:1.0.0 (amd64 + arm64)<br>
     <b>URL pública (HTTPS):</b> https://bibliotech-frontend-jvov.onrender.com<br>
     <b>Fecha:</b> 27 de noviembre de 2026
   </div>
@@ -64,15 +64,16 @@ figcaption { font-size:7.8pt; color:#555; text-align:center; }
 <p><b>Criterios para aprobar un PR:</b> (1) CI completo en verde; (2) cada regla nueva tiene su prueba; (3) no hay secretos en el diff; (4) la descripción dice qué cambia y cómo probarlo; (5) no quedan conversaciones abiertas; (6) revisa un integrante distinto del autor.</p>
 </div><div style="flex:0.95">
 <figure><img src="../evidencias-u2/t-proteccion.png"><figcaption>Fig. 2 · Protección de main, PR y colaboradores</figcaption></figure>
-<figure><img src="../evidencias-u2/t-git.png"><figcaption>Fig. 1 · <code>git log --graph --oneline --all</code>: feature/* → develop → main</figcaption></figure>
+<figure><img src="../evidencias-u2/t-git.png"><figcaption>Fig. 1 · <code>git log --graph</code>: feature/* y fix/* → develop (merges #6–#10), etiquetas v1.0.0-rc.1/rc.2 y v1.0.0</figcaption></figure>
 </div></div>
 <table><tr><th>PR</th><th>Rama → base</th><th>Contenido</th><th>CI</th></tr>
-<tr><td>#6</td><td>feature/estrategia-integral-pruebas → develop</td><td>Unidad 1 (base)</td><td class="ok">✔</td></tr>
-<tr><td>#7</td><td>feature/ci-sonar → develop</td><td>CI, SonarCloud, Trivy, Dependabot</td><td class="ok">✔ (tras 2 fallas corregidas)</td></tr>
-<tr><td>#8</td><td>feature/contenedores-cd → develop</td><td>Dockerfiles, Compose, perfiles, cd.yml</td><td class="ok">✔</td></tr>
-<tr><td>#9</td><td>feature/rendimiento-seguridad → develop</td><td>JMeter, corrección de concurrencia</td><td class="ok">✔</td></tr>
-<tr><td>release</td><td>develop → main</td><td>Versión 1.0.0</td><td><span class="pend">PENDIENTE</span></td></tr></table>
-<p style="font-size:8.8pt">Revisión: los PR #6–#9 esperan la aprobación de belenarriagap / Stephmarc / WILLIMPARQUI <span class="pend">PENDIENTE</span>.</p>
+<tr><td>#6</td><td>feature/estrategia-integral-pruebas → develop</td><td>Unidad 1 (base)</td><td class="ok">✔ integrado</td></tr>
+<tr><td>#7</td><td>feature/ci-sonar → develop</td><td>CI, SonarCloud, Trivy, Dependabot</td><td class="ok">✔ integrado (tras 2 fallas corregidas)</td></tr>
+<tr><td>#8</td><td>feature/contenedores-cd → develop</td><td>Dockerfiles, Compose, perfiles, cd.yml</td><td class="ok">✔ integrado</td></tr>
+<tr><td>#9</td><td>feature/rendimiento-seguridad → develop</td><td>JMeter, corrección de concurrencia</td><td class="ok">✔ integrado</td></tr>
+<tr><td>#10</td><td>fix/sonar-solo-pr-y-main → develop</td><td>Corrección del CI (falla F4)</td><td class="ok">✔ integrado</td></tr>
+<tr><td>#11</td><td>develop → main (release 1.0.0)</td><td>Versión 1.0.0</td><td>Bloqueado por la protección: espera 1 aprobación <span class="pend">PENDIENTE</span></td></tr></table>
+<p style="font-size:8.8pt"><b>Revisión:</b> se solicitó revisión a belenarriagap, Stephmarc y WILLIMPARQUI en cada PR, pero no llegó a registrarse a tiempo ninguna aprobación. Por eso #6–#10 se integraron en <code>develop</code> (rama sin aprobación obligatoria) por decisión del equipo. <code>main</code> mantiene la protección: el release #11 no puede integrarse sin la aprobación de un integrante distinto del autor (Fig. 2).</p>
 
 
 <h2>3. Integración continua (ci.yml)</h2>
@@ -88,7 +89,8 @@ figcaption { font-size:7.8pt; color:#555; text-align:center; }
 <table><tr><th>Falla</th><th>Causa</th><th>Corrección</th></tr>
 <tr><td><b>F1</b> · Seguridad (run 46024852394)</td><td>Trivy: <i>Total: 9 (HIGH: 5, CRITICAL: 4)</i> en tomcat-embed-core 11.0.24 y jackson 3.1.5, que trae Spring Boot 4.0.8</td><td>Commit <code>5290844</code>: <code>tomcat.version=11.0.25</code> y <code>jackson-bom.version=3.1.7</code> en el pom; 61 pruebas en verde y nuevo escaneo con 0 CVE</td></tr>
 <tr><td><b>F2</b> · Backend/Seguridad (runs 46024844387, 46026007062)</td><td><i>Non-resolvable parent POM … (absent)</i>: un 429 de Maven Central dejó en la caché de Actions el POM padre marcado como ausente, y los jobs que restauraban esa caché fallaban sin reintentar</td><td>Commit <code>061e676</code>: <code>mvn -B -U</code> (fuerza a reconsultar los artefactos ausentes). Los PR #8 y #9 pasaron a verde</td></tr>
-<tr><td>F3 · histórico (run 44672379220)</td><td>Error controlado introducido en la validación de estudiante (práctica de la Sesión 8)</td><td>Commit <code>fix: corregir validacion de estudiante suspendido</code> → run 44672559982 en verde</td></tr></table>
+<tr><td>F3 · histórico (run 44672379220)</td><td>Error controlado introducido en la validación de estudiante (práctica de la Sesión 8)</td><td>Commit <code>fix: corregir validacion de estudiante suspendido</code> → run 44672559982 en verde</td></tr>
+<tr><td><b>F4</b> · SonarCloud en <code>develop</code> (run 46220758354)</td><td><i>Organization is not allowed to access data from non main branches</i>: el plan gratuito de SonarCloud solo analiza PR y la rama principal</td><td>PR #10: el job Sonar corre solo en <code>pull_request</code> y en <code>main</code>; <code>develop</code> pasó a verde (run 46221123341)</td></tr></table>
 <figure style="width:80%;margin:auto"><img src="../evidencias-u2/t-cache.png"><figcaption>Fig. 5 · Log de F2 y su corrección</figcaption></figure>
 <div class="fila"><div style="flex:1.25"><figure><img src="../evidencias-u2/t-sonar.png"><figcaption>Fig. 6 · SonarCloud desde el CI (PR #9): <b>QUALITY GATE STATUS: PASSED</b> y condiciones del gate</figcaption></figure></div>
 <div><p><b>SonarCloud (interpretación):</b> el job importa la cobertura de JaCoCo (backend) y lcov (Angular) y espera el veredicto del quality gate <i>Sonar way</i>, que se evalúa sobre el código nuevo:</p>
@@ -117,13 +119,13 @@ figcaption { font-size:7.8pt; color:#555; text-align:center; }
 <h2>5. Entrega continua</h2>
 <table><tr><th>Aspecto</th><th>Implementación</th><th>Estado</th></tr>
 <tr><td>Versionado</td><td>SemVer en <code>VERSION</code> (1.0.0). <code>cd.yml</code> etiqueta las imágenes con <code>1.0.0</code>, <code>latest</code> y <code>sha-&lt;commit&gt;</code>, y crea la etiqueta git <code>v1.0.0</code>. Una etiqueta <code>vX.Y.Z</code> también dispara el workflow</td><td class="ok">Listo</td></tr>
-<tr><td>Imágenes publicadas</td><td>Paquetes <b>públicos</b> en GHCR: <code>bibliotech-backend</code> y <code>bibliotech-frontend</code> con las etiquetas <code>1.0.0-rc.2</code>, <code>latest</code> y <code>sha-…</code>, en <b>linux/amd64 + linux/arm64</b> (Fig. 8). Las etiquetas <code>vX.Y.Z-rc.N</code> publican candidatas; la <code>1.0.0</code> definitiva sale al integrar el PR de release en <code>main</code></td><td class="ok">Publicadas (rc.2)</td></tr>
-<tr><td>Despliegue</td><td>Render, plan gratuito, con el Blueprint <code>render.yaml</code>: PostgreSQL + <code>bibliotech-backend-6c63</code> + <code>bibliotech-frontend-jvov</code>. HTTPS con certificado de Google Trust Services. El frontend consume al backend desplegado a través de <code>/api</code> (Fig. 9). Al integrar en <code>main</code>, <code>cd.yml</code> llama a los deploy hooks (secretos ya configurados) con <code>imgURL=…:X.Y.Z</code> y hace la prueba de humo</td><td class="ok">En línea (HTTPS) · despliegue automático al integrar en main</td></tr>
+<tr><td>Imágenes publicadas</td><td>Paquetes <b>públicos</b> en GHCR: <code>bibliotech-backend</code> y <code>bibliotech-frontend</code>, versión <b>1.0.0</b> (más <code>latest</code>, <code>sha-…</code> y las candidatas <code>1.0.0-rc.1/rc.2</code>), en <b>linux/amd64 + linux/arm64</b> (Fig. 8 y 10)</td><td class="ok">Publicadas (1.0.0)</td></tr>
+<tr><td>Despliegue</td><td>Render, plan gratuito, con el Blueprint <code>render.yaml</code>: PostgreSQL + <code>bibliotech-backend-6c63</code> + <code>bibliotech-frontend-jvov</code>, con HTTPS (certificado de Google Trust Services). La etiqueta <code>v1.0.0</code> disparó <code>cd.yml</code> (run 46221217740, Fig. 8): publicar → deploy hooks con <code>imgURL=…:1.0.0</code> → prueba de humo HTTPS (intento 1: 502 mientras el backend reiniciaba; intento 2: <b>200</b>). Integrar en <code>main</code> repite el mismo flujo</td><td class="ok">Despliegue automático verificado</td></tr>
 <tr><td>Secretos</td><td>GitHub Secrets (configurados): <code>SONAR_TOKEN</code>, <code>RENDER_DEPLOY_HOOK_BACKEND</code>, <code>RENDER_DEPLOY_HOOK_FRONTEND</code>. <code>GITHUB_TOKEN</code> automático para GHCR. Las credenciales de la BD las genera Render. Trivy confirma <b>0 secretos</b> en el repositorio y <code>.env</code> está en <code>.gitignore</code></td><td class="ok">0 secretos en el repo</td></tr>
 <tr><td>Perfiles Spring</td><td><code>dev</code>: PostgreSQL local, <code>show-sql</code>, DEBUG. <code>prod</code>: <code>DB_HOST/PORT/NAME/USERNAME/PASSWORD</code> sin valores por defecto (si falta uno, no arranca), pool de 5 conexiones, sin stacktrace. Las pruebas usan H2 y el perfil <code>ci</code> usa PostgreSQL en Actions</td><td class="ok">Listo (prod verificado en Compose)</td></tr></table>
 <p><b>Hallazgo E1:</b> el <code>docker pull</code> del docente fallaba en Mac con Apple Silicon con el error <i>no matching manifest for linux/arm64</i>, porque las imágenes se construían solo para amd64. <b>Acción:</b> se agregaron QEMU y <code>platforms: linux/amd64,linux/arm64</code> en <code>cd.yml</code> y se publicó <code>v1.0.0-rc.2</code>; <code>docker pull</code> ya funciona en ambas arquitecturas (Fig. 10).</p>
 <div class="fila">
-<figure><img src="../evidencias-u2/ghcr-backend.png"><figcaption>Fig. 8 · Paquete público en GHCR con etiquetas versionadas</figcaption></figure>
+<figure><img src="../evidencias-u2/gh-cd-v1.png"><figcaption>Fig. 8 · <code>cd.yml</code> con la etiqueta v1.0.0: imágenes publicadas y despliegue en Render con URL de producción</figcaption></figure>
 <figure><img src="../evidencias-u2/render-prestamos-https.png"><figcaption>Fig. 9 · BiblioTech en Render con HTTPS: el frontend consume al backend desplegado</figcaption></figure>
 </div>
 <figure style="width:88%;margin:auto"><img src="../evidencias-u2/t-deploy.png"><figcaption>Fig. 10 · <code>docker pull</code> de las imágenes publicadas, respuesta HTTPS, API vía nginx y certificado TLS</figcaption></figure>
@@ -172,13 +174,13 @@ figcaption { font-size:7.8pt; color:#555; text-align:center; }
 
 <h2>8. Estado de la entrega</h2>
 <table><tr><th>Requisito de la guía</th><th>Mínimo</th><th>Estado</th></tr>
-<tr><td>Flujo Git: develop, feature/*, PR revisados, main protegida</td><td>3 PR</td><td>4 PR abiertos (#6–#9) con CI en verde; main protegida ✔ · aprobación de compañeros <span class="pend">PENDIENTE</span></td></tr>
+<tr><td>Flujo Git: develop, feature/*, PR revisados, main protegida</td><td>3 PR</td><td>5 PR integrados en develop con CI en verde; main protegida ✔ (release #11 bloqueado hasta su aprobación) · revisión por un compañero <span class="pend">PENDIENTE</span></td></tr>
 <tr><td>Análisis estático: SonarCloud y quality gate</td><td>1</td><td class="ok">Cumplido: quality gate PASSED (cobertura 96,6 %, 0 bugs, 0 vulnerabilidades)</td></tr>
-<tr><td>CI: ci.yml en cada push/PR, mvn verify, ng test, cobertura, caché</td><td>1 workflow</td><td class="ok">Cumplido, con evidencia de 2 fallas corregidas</td></tr>
+<tr><td>CI: ci.yml en cada push/PR, mvn verify, ng test, cobertura, caché</td><td>1 workflow</td><td class="ok">Cumplido, con 4 fallas reales documentadas y corregidas (F1–F4)</td></tr>
 <tr><td>Dos Dockerfile multi-stage</td><td>2</td><td class="ok">Cumplido</td></tr>
 <tr><td>docker-compose.yml, variables en .env, solo .env.example</td><td>1</td><td class="ok">Cumplido (verificado en local)</td></tr>
-<tr><td>cd.yml publica 2 imágenes con versión</td><td>2 imágenes</td><td class="ok">Cumplido: 2 imágenes públicas 1.0.0-rc.2 multi-arquitectura; la 1.0.0 sale al integrar en main</td></tr>
-<tr><td>Despliegue automático con URL pública y HTTPS</td><td>1</td><td class="ok">En línea: https://bibliotech-frontend-jvov.onrender.com · deploy hooks en GitHub Secrets; el primer despliegue automático ocurre al integrar en main</td></tr>
+<tr><td>cd.yml publica 2 imágenes con versión</td><td>2 imágenes</td><td class="ok">Cumplido: backend y frontend 1.0.0 públicas, amd64 + arm64</td></tr>
+<tr><td>Despliegue automático con URL pública y HTTPS</td><td>1</td><td class="ok">Cumplido: cd.yml desplegó v1.0.0 en https://bibliotech-frontend-jvov.onrender.com con prueba de humo</td></tr>
 <tr><td>Secretos solo en GitHub Secrets; perfiles dev y prod</td><td>0 en el repo</td><td class="ok">Cumplido (Trivy: 0 secretos)</td></tr>
 <tr><td>Estrategia de entrega y rollback</td><td>1</td><td class="ok">Blue-green documentada</td></tr>
 <tr><td>Plan JMeter (GET libros, POST préstamos)</td><td>1 plan</td><td class="ok">Cumplido, con un defecto real hallado y corregido</td></tr>
